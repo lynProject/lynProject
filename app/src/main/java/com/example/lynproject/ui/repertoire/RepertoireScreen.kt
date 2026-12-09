@@ -50,6 +50,7 @@ import com.example.lynproject.ui.theme.LynProjectTheme
 fun RepertoireScreen(
     onAddSong: () -> Unit,
     onEditSong: (Long) -> Unit,
+    onSearchOnline: () -> Unit,
     viewModel: RepertoireViewModel = viewModel(factory = RepertoireViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,7 +59,8 @@ fun RepertoireScreen(
         onFilterSelected = viewModel::onFilterSelected,
         onAddSong = onAddSong,
         onEditSong = onEditSong,
-        onDeleteSong = viewModel::deleteSong
+        onDeleteSong = viewModel::deleteSong,
+        onSearchOnline = onSearchOnline
     )
 }
 
@@ -70,12 +72,18 @@ fun RepertoireContent(
     onFilterSelected: (SongStatus?) -> Unit,
     onAddSong: () -> Unit,
     onEditSong: (Long) -> Unit,
-    onDeleteSong: (Song) -> Unit
+    onDeleteSong: (Song) -> Unit,
+    onSearchOnline: () -> Unit
 ) {
     var songToDelete by remember { mutableStateOf<Song?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("My Repertoire") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("My Repertoire") },
+                actions = { TextButton(onClick = onSearchOnline) { Text("Search online") } }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddSong) {
                 Text("+", style = MaterialTheme.typography.headlineMedium)
@@ -184,6 +192,13 @@ private fun SongCard(song: Song, onClick: () -> Unit, onDelete: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
+                if (song.artist.isNotBlank()) {
+                    Text(
+                        text = song.artist,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = buildString {
@@ -220,12 +235,12 @@ private fun RepertoirePreview() {
         RepertoireContent(
             uiState = RepertoireUiState(
                 songs = listOf(
-                    Song(1, "Autumn Leaves", "G minor", 3, SongStatus.READY),
-                    Song(2, "Blackbird", "G major", 4, SongStatus.PRACTICING)
+                    Song(1, "Autumn Leaves", "G minor", 3, SongStatus.READY, artist = "Joseph Kosma"),
+                    Song(2, "Blackbird", "G major", 4, SongStatus.PRACTICING, artist = "The Beatles")
                 ),
                 isLoading = false
             ),
-            onFilterSelected = {}, onAddSong = {}, onEditSong = {}, onDeleteSong = {}
+            onFilterSelected = {}, onAddSong = {}, onEditSong = {}, onDeleteSong = {}, onSearchOnline = {}
         )
     }
 }

@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 /** The values currently typed into the add/edit form. */
 data class SongFormState(
     val title: String = "",
+    val artist: String = "",
     val musicalKey: String = "",
     val difficulty: Int = 3,
     val status: SongStatus = SongStatus.LEARNING,
@@ -51,6 +52,7 @@ class SongEditViewModel(
                 repository.getSong(songId)?.let { song ->
                     _formState.value = SongFormState(
                         title = song.title,
+                        artist = song.artist,
                         musicalKey = song.musicalKey,
                         difficulty = song.difficulty,
                         status = song.status,
@@ -63,6 +65,9 @@ class SongEditViewModel(
 
     fun onTitleChange(value: String) =
         _formState.update { it.copy(title = value, titleError = false) }
+
+    fun onArtistChange(value: String) =
+        _formState.update { it.copy(artist = value) }
 
     fun onKeyChange(value: String) =
         _formState.update { it.copy(musicalKey = value) }
@@ -84,7 +89,8 @@ class SongEditViewModel(
             title = form.title.trim(),
             musicalKey = form.musicalKey.trim(),
             difficulty = form.difficulty,
-            status = form.status
+            status = form.status,
+            artist = form.artist.trim()
         )
         viewModelScope.launch {
             if (songId == NEW_SONG_ID) repository.addSong(song) else repository.updateSong(song)

@@ -46,6 +46,7 @@ fun SongEditScreen(
     SongEditContent(
         form = form,
         onTitleChange = viewModel::onTitleChange,
+        onArtistChange = viewModel::onArtistChange,
         onKeyChange = viewModel::onKeyChange,
         onDifficultyChange = viewModel::onDifficultyChange,
         onStatusChange = viewModel::onStatusChange,
@@ -59,6 +60,7 @@ fun SongEditScreen(
 fun SongEditContent(
     form: SongFormState,
     onTitleChange: (String) -> Unit,
+    onArtistChange: (String) -> Unit,
     onKeyChange: (String) -> Unit,
     onDifficultyChange: (Int) -> Unit,
     onStatusChange: (SongStatus) -> Unit,
@@ -87,6 +89,14 @@ fun SongEditContent(
                 label = { Text("Song title *") },
                 isError = form.titleError,
                 supportingText = { if (form.titleError) Text("Title is required") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = form.artist,
+                onValueChange = onArtistChange,
+                label = { Text("Artist") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -140,8 +150,8 @@ fun SongEditContent(
 private fun SongEditPreview() {
     LynProjectTheme {
         SongEditContent(
-            form = SongFormState(title = "Blackbird", musicalKey = "G major"),
-            onTitleChange = {}, onKeyChange = {}, onDifficultyChange = {},
+            form = SongFormState(title = "Blackbird", artist = "The Beatles", musicalKey = "G major"),
+            onTitleChange = {}, onArtistChange = {}, onKeyChange = {}, onDifficultyChange = {},
             onStatusChange = {}, onSave = {}, onBack = {}
         )
     }
