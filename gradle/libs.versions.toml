@@ -14,6 +14,8 @@ ksp = "2.3.13"
 navigationCompose = "2.9.7"
 # Added for the online song search (Lyn, final)
 retrofit = "3.0.0"
+# Added for practice reminders (Rym, final)
+work = "2.12.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -40,6 +42,8 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 # Added for the online song search (Lyn, final)
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { group = "com.squareup.retrofit2", name = "converter-gson", version.ref = "retrofit" }
+# Added for practice reminders (Rym, final)
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime", version.ref = "work" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

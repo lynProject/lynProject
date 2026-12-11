@@ -58,6 +58,8 @@ dependencies {
     // Retrofit: calls the iTunes Search API and turns its JSON into Kotlin objects (Gson)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    // WorkManager: runs the daily practice reminder in the background, even if the app is closed
+    implementation(libs.androidx.work.runtime)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
