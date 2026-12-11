@@ -20,6 +20,9 @@ import androidx.navigation.navArgument
 import com.example.lynproject.ui.repertoire.RepertoireScreen
 import com.example.lynproject.ui.repertoire.SongEditScreen
 import com.example.lynproject.ui.repertoire.SongEditViewModel
+import com.example.lynproject.ui.practice.PracticeLogScreen
+import com.example.lynproject.ui.practice.PracticeLogViewModel
+import com.example.lynproject.ui.practice.PracticeOverviewScreen
 import com.example.lynproject.ui.search.SongSearchScreen
 import com.example.lynproject.ui.setlist.SetlistDetailScreen
 import com.example.lynproject.ui.setlist.SetlistDetailViewModel
@@ -36,6 +39,11 @@ object Routes {
 
     const val SONG_SEARCH = "song_search"
 
+    const val PRACTICE = "practice"
+    const val PRACTICE_LOG = "practice_log/{${PracticeLogViewModel.SONG_ID_ARG}}"
+
+    fun practiceLog(songId: Long) = "practice_log/$songId"
+
     const val SETLIST_DETAIL = "setlist_detail/{${SetlistDetailViewModel.SETLIST_ID_ARG}}"
 
     fun setlistDetail(setlistId: Long) = "setlist_detail/$setlistId"
@@ -45,7 +53,8 @@ private data class BottomTab(val route: String, val label: String, val icon: Str
 
 private val bottomTabs = listOf(
     BottomTab(Routes.REPERTOIRE, "Repertoire", "🎵"),  // Lyn
-    BottomTab(Routes.SETLISTS, "Setlists", "📋")       // Rym
+    BottomTab(Routes.SETLISTS, "Setlists", "📋"),      // Rym
+    BottomTab(Routes.PRACTICE, "Practice", "⏱")        // Rym (final)
 )
 
 /**
@@ -127,6 +136,21 @@ fun AppNavigation() {
                 })
             ) {
                 SetlistDetailScreen(onBack = { navController.popBackStack() })
+            }
+
+            // ---- Rym: practice log + reminder (final) ----
+            composable(Routes.PRACTICE) {
+                PracticeOverviewScreen(
+                    onOpenSong = { id -> navController.navigate(Routes.practiceLog(id)) }
+                )
+            }
+            composable(
+                route = Routes.PRACTICE_LOG,
+                arguments = listOf(navArgument(PracticeLogViewModel.SONG_ID_ARG) {
+                    type = NavType.LongType
+                })
+            ) {
+                PracticeLogScreen(onBack = { navController.popBackStack() })
             }
         }
     }
