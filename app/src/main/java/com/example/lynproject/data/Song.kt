@@ -1,5 +1,6 @@
 package com.example.lynproject.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -28,5 +29,12 @@ data class Song(
     val musicalKey: String,
     /** 1 = easy … 5 = very hard */
     val difficulty: Int,
-    val status: SongStatus
+    val status: SongStatus,
+    /**
+     * Added in database version 3 (online song search).
+     * defaultValue must match the DEFAULT in MIGRATION_2_3, or Room rejects the migration.
+     * It is last, with a default, so existing code like Song(1, "Title", "G", 3, READY) still works.
+     */
+    @ColumnInfo(defaultValue = "''")
+    val artist: String = ""
 )
