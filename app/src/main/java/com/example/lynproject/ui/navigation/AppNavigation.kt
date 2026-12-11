@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.example.lynproject.ui.repertoire.RepertoireScreen
 import com.example.lynproject.ui.repertoire.SongEditScreen
 import com.example.lynproject.ui.repertoire.SongEditViewModel
+import com.example.lynproject.ui.search.SongSearchScreen
 import com.example.lynproject.ui.setlist.SetlistDetailScreen
 import com.example.lynproject.ui.setlist.SetlistDetailViewModel
 import com.example.lynproject.ui.setlist.SetlistsScreen
@@ -32,6 +33,8 @@ object Routes {
 
     fun songEdit(songId: Long = SongEditViewModel.NEW_SONG_ID) =
         "song_edit?${SongEditViewModel.SONG_ID_ARG}=$songId"
+
+    const val SONG_SEARCH = "song_search"
 
     const val SETLIST_DETAIL = "setlist_detail/{${SetlistDetailViewModel.SETLIST_ID_ARG}}"
 
@@ -92,7 +95,8 @@ fun AppNavigation() {
             composable(Routes.REPERTOIRE) {
                 RepertoireScreen(
                     onAddSong = { navController.navigate(Routes.songEdit()) },
-                    onEditSong = { id -> navController.navigate(Routes.songEdit(id)) }
+                    onEditSong = { id -> navController.navigate(Routes.songEdit(id)) },
+                    onSearchOnline = { navController.navigate(Routes.SONG_SEARCH) }
                 )
             }
             composable(
@@ -103,6 +107,11 @@ fun AppNavigation() {
                 })
             ) {
                 SongEditScreen(onBack = { navController.popBackStack() })
+            }
+
+            // ---- Lyn: online song search (final) ----
+            composable(Routes.SONG_SEARCH) {
+                SongSearchScreen(onBack = { navController.popBackStack() })
             }
 
             // ---- Rym: Setlist feature ----
