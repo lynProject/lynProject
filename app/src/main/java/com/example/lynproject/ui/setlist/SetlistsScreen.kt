@@ -1,27 +1,26 @@
 package com.example.lynproject.ui.setlist
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +28,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lynproject.R
 import com.example.lynproject.data.Setlist
 import com.example.lynproject.data.SetlistWithCount
+import com.example.lynproject.ui.components.AppCard
+import com.example.lynproject.ui.components.AppIcon
+import com.example.lynproject.ui.components.DeleteIconButton
+import com.example.lynproject.ui.components.AppFab
+import com.example.lynproject.ui.components.AppTopBar
+import com.example.lynproject.ui.components.EmptyState
+import com.example.lynproject.ui.components.IconTile
+import com.example.lynproject.ui.components.LoadingState
+import com.example.lynproject.ui.components.PrimaryButton
+import com.example.lynproject.ui.components.appTextFieldColors
 import com.example.lynproject.ui.theme.LynProjectTheme
 
 @Composable
@@ -53,7 +62,6 @@ fun SetlistsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetlistsContent(
     uiState: SetlistsUiState,
@@ -65,10 +73,17 @@ fun SetlistsContent(
     var setlistToDelete by remember { mutableStateOf<Setlist?>(null) }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("My Setlists") }) },
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppTopBar(
+                title = "Setlists",
+                subtitle = if (uiState.setlists.size == 1) "1 setlist" else "${uiState.setlists.size} setlists"
+            )
+        },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreateDialog = true }) {
-                Text("+", style = MaterialTheme.typography.headlineMedium)
+            // The empty state has its own big button, so the floating one only shows once there are setlists
+            if (uiState.setlists.isNotEmpty()) {
+                AppFab(text = "New setlist", icon = R.drawable.ic_playlist_add, onClick = { showCreateDialog = true })
             }
         }
     ) { innerPadding ->
@@ -78,19 +93,24 @@ fun SetlistsContent(
                 .padding(innerPadding)
         ) {
             when {
-                uiState.isLoading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                uiState.isLoading -> LoadingState()
 
-                uiState.setlists.isEmpty() -> Text(
-                    text = "No setlists yet.\nTap + to create one for your next performance.",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
+                uiState.setlists.isEmpty() -> EmptyState(
+                    icon = R.drawable.ic_queue_music,
+                    title = "No setlists yet",
+                    message = "Create a setlist for your next performance and fill it with songs from your repertoire.",
+                    modifier = Modifier.align(Alignment.Center),
+                    action = {
+                        PrimaryButton(
+                            text = "Create setlist",
+                            onClick = { showCreateDialog = true },
+                            icon = R.drawable.ic_playlist_add
+                        )
+                    }
                 )
 
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(uiState.setlists, key = { it.setlist.id }) { item ->
@@ -118,13 +138,14 @@ fun SetlistsContent(
     setlistToDelete?.let { setlist ->
         AlertDialog(
             onDismissRequest = { setlistToDelete = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text("Delete setlist?") },
             text = { Text("\"${setlist.name}\" will be deleted. Your songs stay in the repertoire.") },
             confirmButton = {
                 TextButton(onClick = {
                     onDeleteSetlist(setlist)
                     setlistToDelete = null
-                }) { Text("Delete") }
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 TextButton(onClick = { setlistToDelete = null }) { Text("Cancel") }
@@ -135,27 +156,32 @@ fun SetlistsContent(
 
 @Composable
 private fun SetlistCard(item: SetlistWithCount, onClick: () -> Unit, onDelete: () -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        contentPadding = PaddingValues(start = 14.dp, top = 14.dp, bottom = 14.dp, end = 4.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(R.drawable.ic_queue_music, size = 48.dp)
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.setlist.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (item.songCount == 1) "1 song" else "${item.songCount} songs",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = when (item.songCount) {
+                        0 -> "Empty · tap to add songs"
+                        1 -> "1 song"
+                        else -> "${item.songCount} songs"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = onDelete) { Text("Delete") }
+            DeleteIconButton(contentDescription = "Delete ${item.setlist.name}", onClick = onDelete)
         }
     }
 }
@@ -165,13 +191,19 @@ private fun CreateSetlistDialog(onDismiss: () -> Unit, onCreate: (String) -> Uni
     var name by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        icon = { AppIcon(R.drawable.ic_playlist_add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         title = { Text("New setlist") },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Name (e.g. Friday gig)") },
-                singleLine = true
+                label = { Text("Name") },
+                placeholder = { Text("e.g. Friday gig") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = appTextFieldColors(),
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {
@@ -183,7 +215,7 @@ private fun CreateSetlistDialog(onDismiss: () -> Unit, onCreate: (String) -> Uni
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFF100E18)
 @Composable
 private fun SetlistsPreview() {
     LynProjectTheme {

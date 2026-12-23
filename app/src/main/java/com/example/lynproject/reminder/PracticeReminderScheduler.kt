@@ -23,14 +23,17 @@ class PracticeReminderScheduler(private val workManager: WorkManager) {
         workManager.getWorkInfosForUniqueWorkFlow(DAILY_WORK_NAME)
             .map { works -> works.any { !it.state.isFinished } }
 
-    /** Schedules a reminder every 24 hours, the first one at the next 18:00. */
-    fun enableDailyReminder() {
+    /**
+     * Schedules a reminder every 24 hours, the first one at the next [time] (18:00 unless the user
+     * picked another time). Calling it again with a new time replaces the old schedule.
+     */
+    fun enableDailyReminder(time: ReminderTime) {
         val request = PeriodicWorkRequestBuilder<PracticeReminderWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(
-                PracticeReminderTime.delayUntilNext(PracticeReminderTime.REMINDER_HOUR, LocalDateTime.now())
+                PracticeReminderTime.delayUntilNext(time.hour, LocalDateTime.now(), time.minute)
             )
             .build()
-        // Unique work: turning it on twice keeps ONE schedule, never two.
+        // Unique work + UPDATE: turning it on twice, or changing the time, keeps ONE schedule, never two.
         workManager.enqueueUniquePeriodicWork(DAILY_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 

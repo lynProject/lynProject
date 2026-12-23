@@ -122,8 +122,11 @@ class SongSearchViewModel(
         search()
     }
 
-    /** Saves the online song in Room as a new repertoire song (key left empty, to fill in later). */
-    fun addToRepertoire(song: OnlineSong) {
+    /**
+     * Saves the online song in Room as a new repertoire song, with the status the user picked
+     * (key left empty and difficulty 3, both editable later in the repertoire).
+     */
+    fun addToRepertoire(song: OnlineSong, status: SongStatus = SongStatus.LEARNING) {
         val alreadySaved = uiState.value.results.any { it.song.id == song.id && it.isInRepertoire }
         if (alreadySaved) return
         viewModelScope.launch {
@@ -133,7 +136,7 @@ class SongSearchViewModel(
                     artist = song.artist,
                     musicalKey = "",
                     difficulty = 3,
-                    status = SongStatus.LEARNING
+                    status = status
                 )
             )
         }
