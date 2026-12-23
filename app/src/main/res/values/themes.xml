@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.LynProject" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Light window background while the app starts, so there is no flash of the wrong colour.
+         The dark version is in values-night/themes.xml. Compose then applies the user's choice. -->
+    <style name="Theme.LynProject" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lavender_light_background</item>
+    </style>
 </resources>

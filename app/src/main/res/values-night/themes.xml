@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark window background while the app starts (phone in dark mode). -->
+    <style name="Theme.LynProject" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/midnight_background</item>
+    </style>
+</resources>
