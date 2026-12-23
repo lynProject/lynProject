@@ -40,6 +40,14 @@ class PracticeRulesTest {
         assertEquals(Duration.ofHours(19), PracticeReminderTime.delayUntilNext(18, now))
     }
 
+    @Test
+    fun chosenTimeWithMinutes_isUsed() {
+        // The user picked 07:30 in the time picker
+        val now = LocalDateTime.of(2026, 12, 11, 7, 0)
+        assertEquals(Duration.ofMinutes(30), PracticeReminderTime.delayUntilNext(7, now, minute = 30))
+        assertEquals("07:30", PracticeReminderTime.format(7, 30))
+    }
+
     // ---------- Minutes input ----------
 
     @Test
