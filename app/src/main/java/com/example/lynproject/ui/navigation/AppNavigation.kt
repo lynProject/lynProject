@@ -1,15 +1,21 @@
 package com.example.lynproject.ui.navigation
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,6 +23,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.lynproject.R
+import com.example.lynproject.ui.components.AppIcon
 import com.example.lynproject.ui.repertoire.RepertoireScreen
 import com.example.lynproject.ui.repertoire.SongEditScreen
 import com.example.lynproject.ui.repertoire.SongEditViewModel
@@ -49,16 +57,16 @@ object Routes {
     fun setlistDetail(setlistId: Long) = "setlist_detail/$setlistId"
 }
 
-private data class BottomTab(val route: String, val label: String, val icon: String)
+private data class BottomTab(val route: String, val label: String, @DrawableRes val icon: Int)
 
 private val bottomTabs = listOf(
-    BottomTab(Routes.REPERTOIRE, "Repertoire", "🎵"),  // Lyn
-    BottomTab(Routes.SETLISTS, "Setlists", "📋"),      // Rym
-    BottomTab(Routes.PRACTICE, "Practice", "⏱")        // Rym (final)
+    BottomTab(Routes.REPERTOIRE, "Repertoire", R.drawable.ic_music_note), // Lyn
+    BottomTab(Routes.SETLISTS, "Setlists", R.drawable.ic_queue_music),    // Rym
+    BottomTab(Routes.PRACTICE, "Practice", R.drawable.ic_timer)           // Rym (final)
 )
 
 /**
- * The app shell: bottom bar with two tabs + the NavHost that swaps screens.
+ * The app shell: bottom bar with three tabs + the NavHost that swaps screens.
  */
 @Composable
 fun AppNavigation() {
@@ -67,27 +75,41 @@ fun AppNavigation() {
     val currentRoute = backStackEntry?.destination?.route
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         // Each screen draws its own top bar, so the shell only reserves space for the bottom bar
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             // Hide the bottom bar on the add/edit form
             if (currentRoute in bottomTabs.map { it.route }) {
-                NavigationBar {
-                    bottomTabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                Column {
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomTabs.forEach { tab ->
+                            NavigationBarItem(
+                                selected = currentRoute == tab.route,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Text(tab.icon) },
-                            label = { Text(tab.label) }
-                        )
+                                },
+                                icon = { AppIcon(tab.icon, contentDescription = null) },
+                                label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.secondary,
+                                    selectedTextColor = MaterialTheme.colorScheme.secondary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
                     }
                 }
             }
